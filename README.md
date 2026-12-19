@@ -70,6 +70,20 @@ The default delay profile lets releases scoring at least 15 000 (= German) bypas
 
 ---
 
+### Radarr: release names without a year
+
+Radarr matches *Release Title* custom formats against a simplified title in which the parsed movie title is replaced by `A Movie`. For German releases **without a year** Radarr treats everything before `German` as the movie title, so tags in that part are invisible to custom formats:
+
+`Der Hobbit Smaugs Einoede EXTENDED 3D HSBS German DL 1080p BluRay x264` is checked as `A Movie German DL 1080p BluRay x264`, so *Unwanted: 3D* never matches.
+
+Profilarr cannot sync release profiles, so add one by hand in Radarr (**Settings → Profiles → Release Profiles**, no tags = all movies). Release profiles check the full release name. Under **Must Not Contain** add:
+
+```
+/\b(3D|BD3D|Blu[-_. ]?Ray[-_. ]?3D|H?SBS|HOU|(Half|Full)[-_. ]?(SBS|OU|TAB)|(?-i:MVC|[HF][-_. ]?(SBS|OU|TAB)))\b/i
+```
+
+Sonarr is not affected; it matches custom formats against the full release name.
+
 ## Export Script
 
 The `scripts/import.py` script exports Custom Formats, Quality Profiles, and Media Management settings from Radarr and Sonarr and writes them as PCD-compliant SQL files under `ops/`.
