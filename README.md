@@ -65,10 +65,24 @@ The default delay profile lets releases scoring at least 15 000 (= German) bypas
 | Unwanted: Upscaled | Rejects upscaled fake 4K: Upscaled, AI Upscale, UpsUHD |
 | Unwanted: BR-DISK | Rejects full Blu-ray disc images (COMPLETE BLURAY, BDMV, BD50/66). Sonarr has no BR-DISK quality |
 | Unwanted: ISO | Rejects disc images: ISO, IMG (incl. Blu-ray/UHD ISO), DVDR, DVD5/DVD9, PAL/NTSC DVD. Sonarr parses DVD images as plain DVD |
-| Unwanted: 3D | Rejects 3D releases (3D, SBS, HSBS, HOU) |
+| Unwanted: 3D | Rejects 3D releases (3D, BluRay3D, BD3D, MVC, SBS/OU/TAB in half and full, e.g. HSBS, H-OU, FSBS) |
 | Unwanted: Double Title | Penalizes *English Title - German Title* series releases (e.g. `Adventure.Time.-.Abenteuerzeit.mit.Finn.und.Jake.S05E04…`). Sonarr cannot map the combined title and refuses the automatic import. The penalty puts them below every parseable release of the same language and keeps them out of the delay bypass; a German double-title release is still preferred over English as a last resort |
 
 ---
+
+### Radarr: release names without a year
+
+Radarr matches *Release Title* custom formats against a simplified title in which the parsed movie title is replaced by `A Movie`. For German releases **without a year** Radarr treats everything before `German` as the movie title, so tags in that part are invisible to custom formats:
+
+`Der Hobbit Smaugs Einoede EXTENDED 3D HSBS German DL 1080p BluRay x264` is checked as `A Movie German DL 1080p BluRay x264`, so *Unwanted: 3D* never matches.
+
+Profilarr cannot sync release profiles, so add one by hand in Radarr (**Settings → Profiles → Release Profiles**, no tags = all movies). Release profiles check the full release name. Under **Must Not Contain** add:
+
+```
+/\b(3D|BD3D|Blu[-_. ]?Ray[-_. ]?3D|H?SBS|HOU|(Half|Full)[-_. ]?(SBS|OU|TAB)|(?-i:MVC|[HF][-_. ]?(SBS|OU|TAB)))\b/i
+```
+
+Sonarr is not affected; it matches custom formats against the full release name.
 
 ## Export Script
 
